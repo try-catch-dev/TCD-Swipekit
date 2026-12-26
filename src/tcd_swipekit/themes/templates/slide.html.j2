@@ -41,11 +41,21 @@ html, body {
   position: relative;
   width: var(--w);
   height: var(--h);
-  background: var(--bg);
+  background: {{ 'radial-gradient(circle at 50% 25%, #FFFFFF 0%, #F3F4F6 56%, #E4E7EC 100%)' if theme.surface_style == 'studio' and theme.is_light else 'var(--bg)' }};
   overflow: hidden;
   display: flex;
   flex-direction: column;
   padding: calc(84px * var(--scale)) calc(84px * var(--scale)) calc(74px * var(--scale)) calc(84px * var(--scale));
+}
+
+.studio-dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient({{ 'rgba(17, 24, 39, 0.11)' if theme.is_light else 'rgba(255, 255, 255, 0.09)' }} calc(1.8px * var(--scale)), transparent calc(1.8px * var(--scale)));
+  background-size: calc(36px * var(--scale)) calc(36px * var(--scale));
+  mask-image: radial-gradient(ellipse 84% 72% at 50% 42%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.35) 62%, transparent 95%);
+  -webkit-mask-image: radial-gradient(ellipse 84% 72% at 50% 42%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.35) 62%, transparent 95%);
+  z-index: 0;
 }
 
 .ambient-bg {
@@ -309,6 +319,9 @@ html, body {
   border: 1.5px solid var(--pill-glass-border);
   color: var(--text);
   backdrop-filter: blur(12px);
+  {% if theme.surface_style == 'studio' %}
+  box-shadow: 0 calc(6px * var(--scale)) calc(16px * var(--scale)) rgba(15, 23, 42, 0.08);
+  {% endif %}
 }
 
 .pill-accent {
@@ -322,9 +335,9 @@ html, body {
 .cli-pill {
   display: inline-flex;
   align-items: center;
-  background: var(--cli-bg);
+  background: {{ 'linear-gradient(180deg, #27272A 0%, #111214 100%)' if theme.surface_style == 'studio' else 'var(--cli-bg)' }};
   border: 1.5px solid var(--cli-border);
-  border-radius: 999px;
+  border-radius: {{ 'calc(18px * var(--scale))' if theme.surface_style == 'studio' else '999px' }};
   padding: calc(18px * var(--scale)) calc(34px * var(--scale));
   font-family: '{{ theme.font_mono }}', monospace;
   font-size: calc(24px * var(--scale));
@@ -335,6 +348,9 @@ html, body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  {% if theme.surface_style == 'studio' %}
+  box-shadow: 0 calc(14px * var(--scale)) calc(28px * var(--scale)) rgba(15, 23, 42, 0.18);
+  {% endif %}
 }
 
 .micro-note {
@@ -357,12 +373,522 @@ html, body {
 .wm-bottom-right { right: calc(84px * var(--scale)); bottom: calc(74px * var(--scale)); }
 .wm-top-right { right: calc(84px * var(--scale)); top: calc(92px * var(--scale)); }
 .wm-bottom-left { left: calc(84px * var(--scale)); bottom: calc(24px * var(--scale)); }
+
+/* ===== SOFT UI STUDIO VARIANT (HUB & SPOKE ACTIVE LINE) ===== */
+.studio-canvas {
+  position: relative;
+  width: var(--w);
+  height: var(--h);
+  background: {{ 'radial-gradient(circle at 50% 34%, #FFFFFF 0%, #F4F6FA 56%, #E6EAF2 100%)' if theme.is_light else 'radial-gradient(circle at 50% 34%, #1F2633 0%, var(--bg) 72%)' }};
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: calc(96px * var(--scale)) calc(64px * var(--scale)) calc(146px * var(--scale)) calc(64px * var(--scale));
+}
+
+.studio-seg-bar {
+  position: absolute;
+  top: calc(44px * var(--scale));
+  left: calc(56px * var(--scale));
+  right: calc(56px * var(--scale));
+  display: flex;
+  gap: calc(12px * var(--scale));
+  z-index: 20;
+}
+
+.studio-seg {
+  flex: 1;
+  height: calc(8px * var(--scale));
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.12);
+}
+
+.studio-seg.is-active {
+  background: #111214;
+}
+
+.studio-orb-a {
+  position: absolute;
+  top: calc(120px * var(--scale));
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(740px * var(--scale));
+  height: calc(520px * var(--scale));
+  border-radius: 999px;
+  background: radial-gradient(circle, {{ theme.accent_color }}14 0%, transparent 66%);
+  filter: blur(calc(24px * var(--scale)));
+  z-index: 0;
+}
+
+.hs-wrap {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hs-constellation {
+  position: relative;
+  width: calc(960px * var(--scale));
+  height: calc(548px * var(--scale));
+  flex-shrink: 0;
+  margin-bottom: calc(52px * var(--scale));
+}
+
+.hs-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.hs-hub-node {
+  position: absolute;
+  left: 50%;
+  top: 17.5%;
+  transform: translate(-50%, -50%);
+  width: calc(116px * var(--scale));
+  height: calc(116px * var(--scale));
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1.5px solid rgba(15, 23, 42, 0.06);
+  box-shadow:
+    0 calc(16px * var(--scale)) calc(34px * var(--scale)) rgba(15, 23, 42, 0.12),
+    0 calc(4px * var(--scale)) calc(12px * var(--scale)) rgba(15, 23, 42, 0.06),
+    inset 0 2px 3px rgba(255, 255, 255, 0.98);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 4;
+}
+
+.hs-hub-node svg {
+  width: 70%;
+  height: 70%;
+}
+
+.hs-sib-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1.5px solid rgba(15, 23, 42, 0.05);
+  box-shadow:
+    0 calc(18px * var(--scale)) calc(40px * var(--scale)) rgba(15, 23, 42, 0.11),
+    0 calc(4px * var(--scale)) calc(12px * var(--scale)) rgba(15, 23, 42, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: blur(calc(4.8px * var(--scale)));
+  opacity: 0.72;
+  z-index: 2;
+}
+
+.hs-sib-node.sib-top-left {
+  left: 22.5%;
+  top: 23.5%;
+  width: calc(126px * var(--scale));
+  height: calc(126px * var(--scale));
+}
+
+.hs-sib-node.sib-top-right {
+  left: 77.5%;
+  top: 23.5%;
+  width: calc(126px * var(--scale));
+  height: calc(126px * var(--scale));
+}
+
+.hs-sib-node.sib-mid-left {
+  left: 14.5%;
+  top: 59.5%;
+  width: calc(162px * var(--scale));
+  height: calc(162px * var(--scale));
+}
+
+.hs-sib-node.sib-mid-right {
+  left: 85.5%;
+  top: 59.5%;
+  width: calc(162px * var(--scale));
+  height: calc(162px * var(--scale));
+}
+
+.hs-active-node {
+  position: absolute;
+  left: 50%;
+  top: 66%;
+  transform: translate(-50%, -50%);
+  width: calc(272px * var(--scale));
+  height: calc(272px * var(--scale));
+  border-radius: 999px;
+  background: linear-gradient(155deg, #FFFFFF 0%, #F4F7FB 100%);
+  border: 2px solid rgba(255, 255, 255, 0.98);
+  box-shadow:
+    0 0 0 calc(8px * var(--scale)) rgba(37, 99, 235, 0.07),
+    0 calc(30px * var(--scale)) calc(68px * var(--scale)) rgba(15, 23, 42, 0.16),
+    0 calc(10px * var(--scale)) calc(26px * var(--scale)) rgba(37, 99, 235, 0.14),
+    inset 0 2px 5px rgba(255, 255, 255, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+}
+
+.hs-app-tile {
+  width: 62%;
+  height: 62%;
+  border-radius: 26%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #F8FAFC;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 calc(8px * var(--scale)) calc(18px * var(--scale)) rgba(15, 23, 42, 0.12);
+}
+
+.hs-active-node .hs-app-tile {
+  width: 62%;
+  height: 62%;
+  border-radius: 24%;
+  box-shadow: 0 calc(10px * var(--scale)) calc(24px * var(--scale)) rgba(15, 23, 42, 0.16);
+}
+
+.hs-app-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.hs-app-svg {
+  width: 68%;
+  height: 68%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hs-app-svg svg {
+  width: 100%;
+  height: 100%;
+}
+
+.hs-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+  max-width: calc(960px * var(--scale));
+}
+
+.hs-badges-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(22px * var(--scale));
+  margin-bottom: calc(38px * var(--scale));
+  flex-wrap: wrap;
+}
+
+.hs-tool-pill {
+  transform: rotate(-3.5deg);
+  background: linear-gradient(135deg, #3B82F6 0%, var(--accent) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #FFFFFF;
+  font-family: '{{ theme.font_heading }}', sans-serif;
+  font-size: calc(29px * var(--scale));
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  padding: calc(14px * var(--scale)) calc(32px * var(--scale));
+  border-radius: 999px;
+  box-shadow:
+    0 calc(12px * var(--scale)) calc(28px * var(--scale)) {{ theme.accent_color }}52,
+    inset 0 1px 1px rgba(255, 255, 255, 0.36);
+  white-space: nowrap;
+}
+
+.hs-stars-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(10px * var(--scale));
+  background: linear-gradient(145deg, #FFFFFF 0%, #F4F7FB 100%);
+  border: 1.5px solid rgba(15, 23, 42, 0.08);
+  color: #1E293B;
+  font-family: '{{ theme.font_heading }}', sans-serif;
+  font-size: calc(27px * var(--scale));
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  padding: calc(14px * var(--scale)) calc(28px * var(--scale));
+  border-radius: 999px;
+  box-shadow:
+    0 calc(10px * var(--scale)) calc(22px * var(--scale)) rgba(15, 23, 42, 0.08),
+    inset 0 1px 1px rgba(255, 255, 255, 0.96);
+  white-space: nowrap;
+}
+
+.hs-stars-pill svg {
+  width: calc(26px * var(--scale));
+  height: calc(26px * var(--scale));
+  flex-shrink: 0;
+}
+
+.hs-title {
+  font-family: '{{ theme.font_heading }}', sans-serif;
+  font-size: calc({{ studio_hero_title_size }}px * var(--scale));
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+  color: #0F172A;
+  margin-bottom: calc(28px * var(--scale));
+  max-width: 96%;
+  word-break: break-word;
+}
+
+.hs-desc {
+  font-family: '{{ theme.font_body }}', sans-serif;
+  font-size: calc(33px * var(--scale));
+  font-weight: 450;
+  line-height: 1.48;
+  color: rgba(30, 41, 59, 0.78);
+  letter-spacing: -0.01em;
+  max-width: 86%;
+  margin-bottom: calc(54px * var(--scale));
+}
+
+.hs-repo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(20px * var(--scale));
+  padding: calc(20px * var(--scale)) calc(22px * var(--scale)) calc(20px * var(--scale)) calc(28px * var(--scale));
+  border-radius: calc(28px * var(--scale));
+  background: linear-gradient(180deg, #272A33 0%, #0F1116 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 calc(24px * var(--scale)) calc(48px * var(--scale)) rgba(15, 23, 42, 0.25),
+    0 calc(6px * var(--scale)) calc(14px * var(--scale)) rgba(15, 23, 42, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  max-width: 96%;
+}
+
+.hs-repo-icon {
+  width: calc(48px * var(--scale));
+  height: calc(48px * var(--scale));
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hs-repo-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.hs-repo-text {
+  font-family: '{{ theme.font_heading }}', sans-serif;
+  font-size: calc({{ 25 if studio_repo_label|length > 28 else 31 }}px * var(--scale));
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: calc(740px * var(--scale));
+}
+
+.hs-repo-chip {
+  padding: calc(10px * var(--scale)) calc(20px * var(--scale));
+  border-radius: calc(16px * var(--scale));
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  color: #E2E8F0;
+  font-family: '{{ theme.font_heading }}', sans-serif;
+  font-size: calc(23px * var(--scale));
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.studio-bottom-dock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(58px * var(--scale));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(22px * var(--scale));
+  z-index: 20;
+}
+
+.studio-page-dots {
+  display: flex;
+  align-items: center;
+  gap: calc(14px * var(--scale));
+}
+
+.studio-pdot {
+  width: calc(16px * var(--scale));
+  height: calc(16px * var(--scale));
+  border-radius: 999px;
+  background: #CBD5E1;
+}
+
+.studio-pdot.is-active {
+  width: calc(58px * var(--scale));
+  background: #111214;
+}
+
+.studio-watermark {
+  font-family: '{{ theme.font_heading }}', sans-serif;
+  font-size: calc(22px * var(--scale));
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(100, 116, 139, 0.72);
+}
 </style>
 </head>
 <body>
+{% if theme.surface_style == 'studio' %}
+  <div class="studio-canvas">
+    <div class="studio-orb-a"></div>
+    {% if theme.bg_pattern == 'dots' %}
+      <div class="studio-dots"></div>
+    {% endif %}
+
+    {% if total_slides > 1 %}
+    <div class="studio-seg-bar">
+      {% for s in range(1, total_slides + 1) %}
+        <span class="studio-seg {{ 'is-active' if s <= current_slide_pos else '' }}"></span>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="hs-wrap">
+      <div class="hs-constellation">
+        <svg class="hs-lines" viewBox="0 0 960 548" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="su-active-beam" x1="480" y1="96" x2="480" y2="362" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#60A5FA" />
+              <stop offset="55%" stop-color="{{ theme.accent_color }}" />
+              <stop offset="100%" stop-color="#1D4ED8" />
+            </linearGradient>
+          </defs>
+          <!-- Inactive sibling spoke lines -->
+          <line x1="480" y1="96" x2="216" y2="128" stroke="rgba(15, 23, 42, 0.10)" stroke-width="2" />
+          <line x1="480" y1="96" x2="744" y2="128" stroke="rgba(15, 23, 42, 0.10)" stroke-width="2" />
+          <line x1="480" y1="96" x2="139" y2="326" stroke="rgba(15, 23, 42, 0.10)" stroke-width="2" />
+          <line x1="480" y1="96" x2="821" y2="326" stroke="rgba(15, 23, 42, 0.10)" stroke-width="2" />
+          <!-- Active glowing beam straight to active medallion -->
+          <line x1="480" y1="96" x2="480" y2="362" stroke="rgba(37, 99, 235, 0.22)" stroke-width="18" stroke-linecap="round" />
+          <line x1="480" y1="96" x2="480" y2="362" stroke="url(#su-active-beam)" stroke-width="6" stroke-linecap="round" />
+          <!-- Junction dots -->
+          <circle cx="480" cy="154" r="6" fill="#FFFFFF" stroke="{{ theme.accent_color }}" stroke-width="3" />
+          <circle cx="480" cy="226" r="7" fill="{{ theme.accent_color }}" stroke="#FFFFFF" stroke-width="3" />
+        </svg>
+
+        {% for sib in studio_sibling_nodes %}
+        <div class="hs-sib-node {{ sib.pos_class }}">
+          {% if sib.image_uri %}
+            <div class="hs-app-tile">
+              <img src="{{ sib.image_uri }}" alt="Tool icon" />
+            </div>
+          {% else %}
+            <div class="hs-app-tile" style="background: {{ sib.fallback_bg }}; border: none;">
+              <div class="hs-app-svg">{{ sib.fallback_svg | safe }}</div>
+            </div>
+          {% endif %}
+        </div>
+        {% endfor %}
+
+        <div class="hs-hub-node">
+          {% if studio_has_icon and studio_hub_svg %}
+            {{ studio_hub_svg | safe }}
+          {% else %}
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 3.5L14.3 9.7L20.5 12L14.3 14.3L12 20.5L9.7 14.3L3.5 12L9.7 9.7L12 3.5Z" fill="#111214"/>
+            </svg>
+          {% endif %}
+        </div>
+
+        <div class="hs-active-node">
+          {% if studio_active_node.image_uri %}
+            <div class="hs-app-tile">
+              <img src="{{ studio_active_node.image_uri }}" alt="{{ item.title }}" />
+            </div>
+          {% else %}
+            <div class="hs-app-tile" style="background: {{ studio_active_node.fallback_bg }}; border: none;">
+              <div class="hs-app-svg">{{ studio_active_node.fallback_svg | safe }}</div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="hs-copy">
+        <div class="hs-badges-row">
+          <div class="hs-tool-pill">{{ studio_tool_pill }}</div>
+          {% if studio_stars_text %}
+            <div class="hs-stars-pill">
+              <svg viewBox="0 0 24 24" fill="#F59E0B" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2.5L14.95 8.48L21.55 9.44L16.77 14.09L17.9 20.66L12 17.56L6.1 20.66L7.23 14.09L2.45 9.44L9.05 8.48L12 2.5Z"/>
+              </svg>
+              <span>{{ studio_stars_text }} Stars</span>
+            </div>
+          {% elif studio_license_text %}
+            <div class="hs-stars-pill">
+              <span>{{ studio_license_text }}</span>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="hs-title">{{ item.title }}</div>
+
+        {% if item.description %}
+          <div class="hs-desc">{{ item.description }}</div>
+        {% endif %}
+
+        {% if studio_repo_label %}
+          <div class="hs-repo-pill">
+            {% if studio_has_icon and studio_hub_svg %}
+              <div class="hs-repo-icon">{{ studio_hub_svg | safe }}</div>
+            {% endif %}
+            <div class="hs-repo-text">{{ studio_repo_label }}</div>
+            {% if studio_chip_text %}
+              <div class="hs-repo-chip">{{ studio_chip_text }}</div>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="studio-bottom-dock">
+      {% if total_slides > 1 %}
+      <div class="studio-page-dots">
+        {% for s in range(1, total_slides + 1) %}
+          <span class="studio-pdot {{ 'is-active' if s == current_slide_pos else '' }}"></span>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% if theme.watermark %}
+        <div class="studio-watermark">{{ theme.watermark }}</div>
+      {% endif %}
+    </div>
+  </div>
+{% else %}
   <div class="canvas">
     {% if theme.show_progress and total_items > 1 %}
       <div class="progress-track"><div class="progress-fill"></div></div>
+    {% endif %}
+    {% if theme.bg_pattern == 'dots' %}
+      <div class="studio-dots"></div>
     {% endif %}
     {% if theme.ambient_blur and image_uri and not theme.is_light %}
       <div class="ambient-bg"></div>
@@ -451,5 +977,6 @@ html, body {
       <div class="watermark wm-{{ theme.watermark_position.value }}">{{ theme.watermark }}</div>
     {% endif %}
   </div>
+{% endif %}
 </body>
 </html>

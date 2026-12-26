@@ -42,11 +42,21 @@ html, body {
   position: relative;
   width: var(--w);
   height: var(--h);
-  background: var(--bg);
+  background: {{ 'radial-gradient(circle at 50% 25%, #FFFFFF 0%, #F3F4F6 56%, #E4E7EC 100%)' if theme.surface_style == 'studio' and theme.is_light else 'var(--bg)' }};
   overflow: hidden;
   display: flex;
   flex-direction: column;
   padding: calc(64px * var(--scale)) calc(80px * var(--scale)) calc(62px * var(--scale)) calc(80px * var(--scale));
+}
+
+.studio-dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient({{ 'rgba(17, 24, 39, 0.11)' if theme.is_light else 'rgba(255, 255, 255, 0.09)' }} calc(1.8px * var(--scale)), transparent calc(1.8px * var(--scale)));
+  background-size: calc(36px * var(--scale)) calc(36px * var(--scale));
+  mask-image: radial-gradient(ellipse 84% 72% at 50% 42%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.35) 62%, transparent 95%);
+  -webkit-mask-image: radial-gradient(ellipse 84% 72% at 50% 42%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.35) 62%, transparent 95%);
+  z-index: 0;
 }
 
 .ambient-glow {
@@ -182,10 +192,10 @@ html, body {
   flex-direction: column;
   gap: calc(10px * var(--scale));
   padding: calc(22px * var(--scale)) calc(28px * var(--scale));
-  border-radius: var(--radius);
-  background: {{ 'rgba(255, 255, 255, 0.045)' if not theme.is_light else '#FFFFFF' }};
-  border: 2px solid {{ 'rgba(255, 255, 255, 0.12)' if not theme.is_light else 'rgba(17, 18, 20, 0.12)' }};
-  box-shadow: {{ '0 16px 38px rgba(0, 0, 0, 0.34)' if not theme.is_light else '0 12px 30px rgba(17, 18, 20, 0.08)' }};
+  border-radius: {{ 'calc(28px * var(--scale))' if theme.surface_style == 'studio' else 'var(--radius)' }};
+  background: {{ 'linear-gradient(145deg, #FFFFFF 0%, #EEF2F7 100%)' if theme.surface_style == 'studio' and theme.is_light else ('rgba(255, 255, 255, 0.045)' if not theme.is_light else '#FFFFFF') }};
+  border: {{ '1.5px solid rgba(255, 255, 255, 0.96)' if theme.surface_style == 'studio' and theme.is_light else ('2px solid rgba(255, 255, 255, 0.12)' if not theme.is_light else '2px solid rgba(17, 18, 20, 0.12)') }};
+  box-shadow: {{ 'calc(-8px * var(--scale)) calc(-8px * var(--scale)) calc(20px * var(--scale)) rgba(255,255,255,0.92), calc(10px * var(--scale)) calc(14px * var(--scale)) calc(30px * var(--scale)) rgba(15,23,42,0.09)' if theme.surface_style == 'studio' and theme.is_light else ('0 16px 38px rgba(0, 0, 0, 0.34)' if not theme.is_light else '0 12px 30px rgba(17, 18, 20, 0.08)') }};
 }
 
 .side-card.is-accent {
@@ -400,6 +410,9 @@ html, body {
   <div class="canvas">
     {% if theme.show_progress and total_items > 1 %}
       <div class="progress-track"><div class="progress-fill"></div></div>
+    {% endif %}
+    {% if theme.bg_pattern == 'dots' %}
+      <div class="studio-dots"></div>
     {% endif %}
     <div class="ambient-glow"></div>
 

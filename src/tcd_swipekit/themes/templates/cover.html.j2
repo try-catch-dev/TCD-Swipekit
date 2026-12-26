@@ -208,49 +208,474 @@ html, body {
 .wm-bottom-right { right: calc(82px * var(--scale)); bottom: calc(96px * var(--scale)); }
 .wm-top-right { right: calc(82px * var(--scale)); top: calc(74px * var(--scale)); }
 .wm-bottom-left { left: calc(82px * var(--scale)); bottom: calc(30px * var(--scale)); }
+
+/* Mode: STUDIO */
+.studio-bg {
+  position: absolute;
+  inset: 0;
+  background: {{ 'radial-gradient(circle at 50% 34%, #FFFFFF 0%, #F2F4F7 54%, #E3E6EC 100%)' if theme.is_light else 'radial-gradient(circle at 50% 34%, #1B1F29 0%, var(--bg) 74%)' }};
+  z-index: 0;
+}
+
+.studio-dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient({{ 'rgba(17, 24, 39, 0.14)' if theme.is_light else 'rgba(255, 255, 255, 0.11)' }} calc(2.1px * var(--scale)), transparent calc(2.1px * var(--scale)));
+  background-size: calc(38px * var(--scale)) calc(38px * var(--scale));
+  mask-image: radial-gradient(ellipse 76% 64% at 50% 38%, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.45) 58%, transparent 92%);
+  -webkit-mask-image: radial-gradient(ellipse 76% 64% at 50% 38%, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.45) 58%, transparent 92%);
+  z-index: 1;
+}
+
+.studio-layout {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: calc(70px * var(--scale)) calc(64px * var(--scale)) calc(120px * var(--scale)) calc(64px * var(--scale));
+}
+
+.studio-constellation {
+  position: relative;
+  width: calc(960px * var(--scale));
+  height: calc(590px * var(--scale));
+  flex-shrink: 0;
+  margin-bottom: calc(20px * var(--scale));
+}
+
+.studio-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.studio-hero-node {
+  position: absolute;
+  left: 50%;
+  top: 47.5%;
+  transform: translate(-50%, -50%);
+  width: calc(256px * var(--scale));
+  height: calc(256px * var(--scale));
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1.5px solid rgba(15, 23, 42, 0.06);
+  box-shadow:
+    0 calc(28px * var(--scale)) calc(64px * var(--scale)) rgba(15, 23, 42, 0.16),
+    0 calc(8px * var(--scale)) calc(20px * var(--scale)) rgba(15, 23, 42, 0.08),
+    inset 0 2px 4px rgba(255, 255, 255, 0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 4;
+}
+
+.studio-hero-node svg {
+  width: 72%;
+  height: 72%;
+}
+
+.studio-sat-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1.5px solid rgba(15, 23, 42, 0.06);
+  box-shadow:
+    0 calc(20px * var(--scale)) calc(44px * var(--scale)) rgba(15, 23, 42, 0.13),
+    0 calc(5px * var(--scale)) calc(14px * var(--scale)) rgba(15, 23, 42, 0.07),
+    inset 0 2px 3px rgba(255, 255, 255, 0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+}
+
+.studio-sat-node.is-blurred {
+  filter: blur(calc(4.5px * var(--scale)));
+  opacity: 0.78;
+  z-index: 2;
+}
+
+.studio-sat-node.node-left {
+  left: 16%;
+  top: 58%;
+  width: calc(174px * var(--scale));
+  height: calc(174px * var(--scale));
+}
+
+.studio-sat-node.node-bottom {
+  left: 53.5%;
+  top: 79.5%;
+  width: calc(178px * var(--scale));
+  height: calc(178px * var(--scale));
+}
+
+.studio-sat-node.node-right {
+  left: 85%;
+  top: 53%;
+  width: calc(164px * var(--scale));
+  height: calc(164px * var(--scale));
+}
+
+.studio-sat-node.node-top-left {
+  left: 26%;
+  top: 20%;
+  width: calc(140px * var(--scale));
+  height: calc(140px * var(--scale));
+}
+
+.studio-sat-node.node-top-right {
+  left: 69%;
+  top: 15.5%;
+  width: calc(136px * var(--scale));
+  height: calc(136px * var(--scale));
+}
+
+.studio-app-tile {
+  width: 62%;
+  height: 62%;
+  border-radius: 24%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #F8FAFC;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 calc(6px * var(--scale)) calc(14px * var(--scale)) rgba(15, 23, 42, 0.12);
+}
+
+.studio-app-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.studio-app-svg {
+  width: 68%;
+  height: 68%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.studio-app-svg svg {
+  width: 100%;
+  height: 100%;
+}
+
+.studio-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 92%;
+}
+
+.studio-headline {
+  font-family: '{{ theme.font_heading }}', sans-serif;
+  font-size: calc(82px * var(--scale));
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  color: var(--text);
+}
+
+.studio-pill-wrap {
+  position: relative;
+  display: inline-flex;
+  margin-top: calc(36px * var(--scale));
+}
+
+.studio-dark-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(20px * var(--scale));
+  padding: calc(19px * var(--scale)) calc(42px * var(--scale)) calc(19px * var(--scale)) calc(26px * var(--scale));
+  border-radius: calc(24px * var(--scale));
+  background: linear-gradient(180deg, #27272A 0%, #111214 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 calc(22px * var(--scale)) calc(46px * var(--scale)) rgba(0, 0, 0, 0.28),
+    0 calc(6px * var(--scale)) calc(14px * var(--scale)) rgba(0, 0, 0, 0.16);
+}
+
+.studio-pill-icon {
+  width: calc(66px * var(--scale));
+  height: calc(66px * var(--scale));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.studio-pill-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.studio-pill-text {
+  font-family: '{{ theme.font_heading }}', sans-serif;
+  font-size: calc(68px * var(--scale));
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #FFFFFF;
+  line-height: 1;
+}
+
+.studio-part-badge {
+  position: absolute;
+  top: calc(-26px * var(--scale));
+  right: calc(-48px * var(--scale));
+  transform: rotate(-7deg);
+  background: linear-gradient(135deg, #3B82F6 0%, var(--accent) 100%);
+  color: var(--accent-text);
+  font-family: '{{ theme.font_heading }}', sans-serif;
+  font-size: calc(33px * var(--scale));
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  padding: calc(10px * var(--scale)) calc(26px * var(--scale));
+  border-radius: 999px;
+  box-shadow: 0 calc(10px * var(--scale)) calc(24px * var(--scale)) rgba(37, 99, 235, 0.42);
+  white-space: nowrap;
+}
+
+.studio-headline-after {
+  margin-top: calc(18px * var(--scale));
+}
+
+.studio-subtitle {
+  margin-top: calc(22px * var(--scale));
+  font-family: '{{ theme.font_body }}', sans-serif;
+  font-size: calc(29px * var(--scale));
+  line-height: 1.4;
+  color: var(--muted);
+  max-width: 82%;
+}
+
+.studio-watermark {
+  margin-top: calc(18px * var(--scale));
+  font-family: '{{ theme.font_heading }}', sans-serif;
+  font-size: calc(22px * var(--scale));
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(100, 116, 139, 0.72);
+}
+
+.studio-cta {
+  margin-top: calc(36px * var(--scale));
+  font-family: '{{ theme.font_body }}', sans-serif;
+  font-size: calc(26px * var(--scale));
+  font-weight: 600;
+  color: rgba(71, 85, 105, 0.85);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.studio-seg-bar {
+  position: absolute;
+  top: calc(44px * var(--scale));
+  left: calc(56px * var(--scale));
+  right: calc(56px * var(--scale));
+  display: flex;
+  gap: calc(12px * var(--scale));
+  z-index: 20;
+}
+
+.studio-seg {
+  flex: 1;
+  height: calc(8px * var(--scale));
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.12);
+}
+
+.studio-seg.is-active {
+  background: #111214;
+}
+
+.studio-bottom-dock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(58px * var(--scale));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(22px * var(--scale));
+  z-index: 20;
+}
+
+.studio-page-dots {
+  display: flex;
+  align-items: center;
+  gap: calc(14px * var(--scale));
+}
+
+.studio-pdot {
+  width: calc(16px * var(--scale));
+  height: calc(16px * var(--scale));
+  border-radius: 999px;
+  background: #CBD5E1;
+}
+
+.studio-pdot.is-active {
+  width: calc(58px * var(--scale));
+  background: #111214;
+}
 </style>
 </head>
 <body>
   <div class="canvas">
-    {% if cover.mode.value == 'photo' and cover_image_uri %}
-      <img class="hero-photo" src="{{ cover_image_uri }}" alt="Cover" />
-      <div class="hero-fade"></div>
-    {% elif cover.mode.value == 'minimal' %}
-      <div class="minimal-accent-bar"></div>
-    {% else %}
-      <div class="mesh-bg"></div>
-      <div class="grid-pattern"></div>
-    {% endif %}
+    {% if cover.mode.value == 'studio' %}
+      <div class="studio-bg"></div>
+      <div class="studio-dots"></div>
 
-    <div class="content">
-      {% if badge_text %}
-      <div class="badge-row">
-        {% if badge_icon_svg %}
-          <div class="icon-wrap">{{ badge_icon_svg | safe }}</div>
-        {% endif %}
-        <div class="trend-pill">{{ badge_text }}</div>
-      </div>
-      {% endif %}
-
-      <div class="headline">
-        {% for line_html in title_lines_html %}
-          {{ line_html | safe }}{% if not loop.last %}<br />{% endif %}
+      {% if total_slides > 1 %}
+      <div class="studio-seg-bar">
+        {% for s in range(1, total_slides + 1) %}
+          <span class="studio-seg {{ 'is-active' if s <= current_slide_pos else '' }}"></span>
         {% endfor %}
       </div>
-
-      {% if subtitle_html %}
-      <div class="subtitle">{{ subtitle_html | safe }}</div>
       {% endif %}
 
-      {% if cta_text %}
-      <div class="cta-row">
-        <div class="cta-pill">{{ cta_text }}</div>
+      <div class="studio-layout">
+        <div class="studio-constellation">
+          <svg class="studio-lines" viewBox="0 0 960 590" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="480" y1="280" x2="154" y2="342" stroke="{{ 'rgba(17, 24, 39, 0.10)' if theme.is_light else 'rgba(255, 255, 255, 0.14)' }}" stroke-width="2" />
+            <line x1="480" y1="280" x2="514" y2="469" stroke="{{ 'rgba(17, 24, 39, 0.10)' if theme.is_light else 'rgba(255, 255, 255, 0.14)' }}" stroke-width="2" />
+            <line x1="480" y1="280" x2="816" y2="313" stroke="{{ 'rgba(17, 24, 39, 0.10)' if theme.is_light else 'rgba(255, 255, 255, 0.14)' }}" stroke-width="2" />
+            <line x1="480" y1="280" x2="250" y2="118" stroke="{{ 'rgba(17, 24, 39, 0.08)' if theme.is_light else 'rgba(255, 255, 255, 0.10)' }}" stroke-width="1.8" />
+            <line x1="480" y1="280" x2="662" y2="91" stroke="{{ 'rgba(17, 24, 39, 0.08)' if theme.is_light else 'rgba(255, 255, 255, 0.10)' }}" stroke-width="1.8" />
+          </svg>
+
+          {% for node in studio_nodes %}
+          <div class="studio-sat-node {{ node.pos_class }} {{ 'is-blurred' if node.blurred else '' }}">
+            {% if node.image_uri %}
+              <div class="studio-app-tile">
+                <img src="{{ node.image_uri }}" alt="Tool icon" />
+              </div>
+            {% else %}
+              <div class="studio-app-tile" style="background: {{ node.fallback_bg }}; border: none;">
+                <div class="studio-app-svg">{{ node.fallback_svg | safe }}</div>
+              </div>
+            {% endif %}
+          </div>
+          {% endfor %}
+
+          <div class="studio-hero-node">
+            {% if badge_icon_svg %}
+              {{ badge_icon_svg | safe }}
+            {% else %}
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 3.5L14.3 9.7L20.5 12L14.3 14.3L12 20.5L9.7 14.3L3.5 12L9.7 9.7L12 3.5Z" fill="#111214"/>
+              </svg>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="studio-copy">
+          {% if studio_headline_before %}
+          <div class="studio-headline">
+            {% for line in studio_headline_before %}
+              {{ line | safe }}{% if not loop.last %}<br />{% endif %}
+            {% endfor %}
+          </div>
+          {% endif %}
+
+          <div class="studio-pill-wrap">
+            <div class="studio-dark-pill">
+              {% if badge_icon_svg %}
+                <div class="studio-pill-icon">{{ badge_icon_svg | safe }}</div>
+              {% endif %}
+              <div class="studio-pill-text">{{ studio_pill_text }}</div>
+            </div>
+            {% if studio_part_badge %}
+              <div class="studio-part-badge">{{ studio_part_badge }}</div>
+            {% endif %}
+          </div>
+
+          {% if studio_headline_after %}
+          <div class="studio-headline studio-headline-after">
+            {% for line in studio_headline_after %}
+              {{ line | safe }}{% if not loop.last %}<br />{% endif %}
+            {% endfor %}
+          </div>
+          {% endif %}
+
+          {% if subtitle_html %}
+            <div class="studio-subtitle">{{ subtitle_html | safe }}</div>
+          {% endif %}
+
+          {% if cta_text %}
+            <div class="studio-cta">{{ cta_text }}</div>
+          {% endif %}
+        </div>
       </div>
-      {% endif %}
-    </div>
 
-    {% if theme.watermark %}
-      <div class="watermark wm-{{ theme.watermark_position.value }}">{{ theme.watermark }}</div>
+      <div class="studio-bottom-dock">
+        {% if total_slides > 1 %}
+        <div class="studio-page-dots">
+          {% for s in range(1, total_slides + 1) %}
+            <span class="studio-pdot {{ 'is-active' if s == current_slide_pos else '' }}"></span>
+          {% endfor %}
+        </div>
+        {% endif %}
+        {% if theme.watermark %}
+          <div class="studio-watermark">{{ theme.watermark }}</div>
+        {% endif %}
+      </div>
+    {% else %}
+      {% if cover.mode.value == 'photo' and cover_image_uri %}
+        <img class="hero-photo" src="{{ cover_image_uri }}" alt="Cover" />
+        <div class="hero-fade"></div>
+      {% elif cover.mode.value == 'minimal' %}
+        <div class="minimal-accent-bar"></div>
+      {% else %}
+        <div class="mesh-bg"></div>
+        {% if theme.bg_pattern == 'dots' %}
+          <div class="studio-dots"></div>
+        {% elif theme.bg_pattern != 'none' %}
+          <div class="grid-pattern"></div>
+        {% endif %}
+      {% endif %}
+
+      <div class="content">
+        {% if badge_text %}
+        <div class="badge-row">
+          {% if badge_icon_svg %}
+            <div class="icon-wrap">{{ badge_icon_svg | safe }}</div>
+          {% endif %}
+          <div class="trend-pill">{{ badge_text }}</div>
+        </div>
+        {% endif %}
+
+        <div class="headline">
+          {% for line_html in title_lines_html %}
+            {{ line_html | safe }}{% if not loop.last %}<br />{% endif %}
+          {% endfor %}
+        </div>
+
+        {% if subtitle_html %}
+        <div class="subtitle">{{ subtitle_html | safe }}</div>
+        {% endif %}
+
+        {% if cta_text %}
+        <div class="cta-row">
+          <div class="cta-pill">{{ cta_text }}</div>
+        </div>
+        {% endif %}
+      </div>
+
+      {% if theme.watermark %}
+        <div class="watermark wm-{{ theme.watermark_position.value }}">{{ theme.watermark }}</div>
+      {% endif %}
     {% endif %}
   </div>
 </body>

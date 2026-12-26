@@ -38,6 +38,12 @@ STRINGS: dict[Language, dict[str, str]] = {
         "outro_comment_label": "Comment 'PART {next_part}'",
         "outro_comment_sub": "Drop your favorite pick below",
         "outro_footer": "OPEN SOURCE · DEV TOOLS",
+        "studio_gh_title_1": "{count} trending tools on",
+        "studio_gh_title_2": "*GitHub*",
+        "studio_topic_title_1": "{count} {topic} tools on",
+        "studio_topic_title_2": "*GitHub*",
+        "studio_web_title_1": "{count} useful sites on",
+        "studio_web_title_2": "*the Web*",
     },
     Language.ID: {
         "cta_default": "Geser buat lihat →",
@@ -72,6 +78,12 @@ STRINGS: dict[Language, dict[str, str]] = {
         "outro_comment_label": "Komen 'PART {next_part}'",
         "outro_comment_sub": "Tulis nomor favorit kamu di komentar",
         "outro_footer": "OPEN SOURCE · DEV TOOLS",
+        "studio_gh_title_1": "{count} tools trending di",
+        "studio_gh_title_2": "*GitHub*",
+        "studio_topic_title_1": "{count} tools {topic} di",
+        "studio_topic_title_2": "*GitHub*",
+        "studio_web_title_1": "{count} website keren di",
+        "studio_web_title_2": "*Internet*",
     },
 }
 

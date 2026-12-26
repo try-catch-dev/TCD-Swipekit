@@ -45,6 +45,7 @@ class CoverMode(str, Enum):
     PHOTO = "photo"
     GRADIENT = "gradient"
     MINIMAL = "minimal"
+    STUDIO = "studio"
 
 
 class BadgeStyle(str, Enum):
@@ -200,6 +201,9 @@ class ThemeConfig(BaseModel):
     show_progress: bool = True
     watermark: str | None = None
     watermark_position: WatermarkPosition = WatermarkPosition.BOTTOM_RIGHT
+    default_cover_mode: CoverMode | None = None
+    bg_pattern: Literal["none", "grid", "dots"] = "grid"
+    surface_style: Literal["default", "studio"] = "default"
 
 
 class SlideItem(BaseModel):

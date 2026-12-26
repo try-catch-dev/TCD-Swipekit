@@ -14,7 +14,7 @@ theme:
   watermark_position: bottom-right  # bottom-right | top-right | bottom-left
 
 cover:
-  mode: gradient        # photo | gradient | minimal
+  mode: gradient        # photo | gradient | minimal | studio
   image_path: null      # required when mode: photo
   badge_icon: github    # github | globe | sparkles | none
   badge_text: "TRENDING THIS WEEK · PART 1"

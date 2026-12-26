@@ -331,10 +331,21 @@ def _showcase_context_builder(
             if not item.ambient_tint:
                 ambient_tint = extract_ambient_tint(p, is_light_theme=theme.is_light)
 
-    base_shot_ratio = 0.35 if item.command_or_url else 0.39
+    avatar_uri: str | None = None
+    avatar_raw = item.extra.get("avatar_path")
+    if avatar_raw:
+        ap = Path(str(avatar_raw))
+        if ap.is_file():
+            avatar_uri = to_data_uri(ap)
+
+    if theme.surface_style == "studio":
+        base_shot_ratio = 0.34 if item.command_or_url else 0.38
+    else:
+        base_shot_ratio = 0.35 if item.command_or_url else 0.39
     max_shot_height = int(height * base_shot_ratio)
     return {
         "image_uri": image_uri,
+        "avatar_uri": avatar_uri,
         "ambient_tint": ambient_tint,
         "max_shot_height": max_shot_height,
     }
@@ -453,6 +464,203 @@ def _slugify(value: str) -> str:
     return slug[:36] or "slide"
 
 
+_STUDIO_NODE_FALLBACKS: list[dict[str, str]] = [
+    {
+        "bg": "linear-gradient(135deg, #991B1B 0%, #7F1D1D 100%)",
+        "svg": '<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 12L17 6V16L7 22V12Z" fill="#FFFFFF"/><path d="M15 16L25 10V20L15 26V16Z" fill="rgba(255,255,255,0.68)"/></svg>',
+    },
+    {
+        "bg": "linear-gradient(135deg, #18181B 0%, #09090B 100%)",
+        "svg": '<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="16" cy="16" r="9.5" stroke="#38BDF8" stroke-width="3.2" stroke-dasharray="14 6"/><circle cx="16" cy="16" r="4.2" fill="#F59E0B"/></svg>',
+    },
+    {
+        "bg": "linear-gradient(135deg, #272030 0%, #16121D 100%)",
+        "svg": '<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 18C8.5 11 11 11 13.5 18C16 24 18.5 10 21 15C22.8 18.5 24.5 17 26 14" stroke="#F472B6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 7L24 9.5L26.5 10.5L24 11.5L23 14L22 11.5L19.5 10.5L22 9.5L23 7Z" fill="#FDE047"/></svg>',
+    },
+    {
+        "bg": "linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%)",
+        "svg": '<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16 5L25 9V16C25 21.5 21 25.6 16 27C11 25.6 7 21.5 7 16V9L16 5Z" fill="rgba(255,255,255,0.22)" stroke="#FFFFFF" stroke-width="2.2"/><path d="M12.5 16L15 18.5L20 13.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    },
+    {
+        "bg": "linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%)",
+        "svg": '<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="16" cy="16" r="8" stroke="#FFFFFF" stroke-width="3.6"/><circle cx="16" cy="16" r="3" fill="#FFFFFF"/></svg>',
+    },
+]
+
+
+def _resolve_studio_node_icon(item: SlideItem | None, slot_idx: int) -> dict[str, Any]:
+    """Return avatar data URI (when cached) or curated SVG fallback icon for a studio constellation node."""
+    image_uri: str | None = None
+    if item is not None:
+        avatar_raw = item.extra.get("avatar_path")
+        if avatar_raw:
+            ap = Path(str(avatar_raw))
+            if ap.is_file():
+                image_uri = to_data_uri(ap)
+    fallback = _STUDIO_NODE_FALLBACKS[slot_idx % len(_STUDIO_NODE_FALLBACKS)]
+    return {
+        "image_uri": image_uri,
+        "fallback_bg": fallback["bg"],
+        "fallback_svg": fallback["svg"],
+    }
+
+
+def _format_studio_lang(raw: str | None) -> str:
+    cleaned = (raw or "").strip()
+    if not cleaned:
+        return ""
+    if cleaned.upper() in {"HTML", "CSS", "SQL", "PHP", "API", "CLI", "SDK", "AI", "ML", "LLM", "GO", "C++", "C#"}:
+        return cleaned.upper() if len(cleaned) <= 4 else cleaned.title()
+    return cleaned.title() if cleaned.isupper() else cleaned
+
+
+def _build_studio_item_context(
+    item: SlideItem,
+    index: int,
+    total_items: int,
+    all_items: list[SlideItem] | None,
+    hub_icon: str = "github",
+) -> dict[str, Any]:
+    """Build hub-and-spoke active-line constellation, tilted tool pill, star badge, and repo dock data."""
+    item_list = all_items if all_items else [item]
+    active_pos = min(max(index - 1, 0), len(item_list) - 1)
+    active_node = _resolve_studio_node_icon(item_list[active_pos], active_pos)
+
+    sibling_slots = ["sib-top-left", "sib-top-right", "sib-mid-left", "sib-mid-right"]
+    other_indices = [i for i in range(len(item_list)) if i != active_pos]
+    sibling_nodes: list[dict[str, Any]] = []
+    for slot_idx, pos_class in enumerate(sibling_slots):
+        if slot_idx < len(other_indices):
+            other_i = other_indices[slot_idx]
+            node = _resolve_studio_node_icon(item_list[other_i], other_i)
+        else:
+            fallback_idx = (active_pos + slot_idx + 1) % len(_STUDIO_NODE_FALLBACKS)
+            node = _resolve_studio_node_icon(None, fallback_idx)
+        sibling_nodes.append({"pos_class": pos_class, **node})
+
+    # Extract concise badge values from item.badges
+    stars_text = ""
+    gain_text = ""
+    license_text = ""
+    for badge in item.badges:
+        btxt = badge.text.strip()
+        if "★" in btxt and not stars_text:
+            stars_text = btxt.lstrip("★").strip()
+        elif btxt.startswith("+") and not gain_text:
+            gain_text = btxt
+        elif badge.style.value == "glass" and not license_text:
+            license_text = btxt
+
+    lang_label = _format_studio_lang(item.footnote)
+    if lang_label and lang_label.lower() != "open source":
+        tool_pill = f"Tool #{index} · {lang_label}"
+    else:
+        tool_pill = f"Tool #{index}"
+
+    repo_label = (item.repo or "").strip()
+    if not repo_label:
+        raw_cmd = (item.command_or_url or item.url or "").strip()
+        raw_cmd = re.sub(r"^\$\s*git\s+clone\s+", "", raw_cmd)
+        raw_cmd = re.sub(r"^https?://(www\.)?", "", raw_cmd).rstrip("/")
+        repo_label = raw_cmd or item.title
+
+    title_len = len(item.title)
+    if title_len <= 13:
+        hero_title_size = 86
+    elif title_len <= 19:
+        hero_title_size = 72
+    elif title_len <= 25:
+        hero_title_size = 58
+    else:
+        hero_title_size = 48
+
+    chip_text = ""
+    if gain_text:
+        m = re.search(r"(\+[\d.,kKmM]+)", gain_text)
+        chip_text = m.group(1) if m else gain_text
+    elif license_text:
+        chip_text = license_text
+
+    return {
+        "studio_hub_svg": ICONS_SVG.get(hub_icon, ICONS_SVG["github"]),
+        "studio_active_node": active_node,
+        "studio_sibling_nodes": sibling_nodes,
+        "studio_tool_pill": tool_pill,
+        "studio_stars_text": stars_text,
+        "studio_gain_text": gain_text,
+        "studio_license_text": license_text,
+        "studio_chip_text": chip_text,
+        "studio_repo_label": repo_label,
+        "studio_hero_title_size": hero_title_size,
+        "studio_has_icon": hub_icon != "none",
+    }
+
+
+def _build_studio_cover_context(
+    cover: CoverConfig,
+    lines: list[str],
+    part: int,
+    items: list[SlideItem] | None,
+) -> dict[str, Any]:
+    """Build headline split, tilted part badge, and 5 satellite node medallions for studio cover."""
+    headline_before: list[str] = []
+    headline_after: list[str] = []
+    pill_text: str | None = None
+
+    for idx, raw_line in enumerate(lines):
+        m = re.search(r"\*([^*]+)\*", raw_line)
+        if m:
+            pill_text = m.group(1).strip()
+            before_part = raw_line[: m.start()].strip()
+            after_part = raw_line[m.end() :].strip()
+            if before_part:
+                headline_before.append(html.escape(before_part))
+            if after_part:
+                headline_after.append(html.escape(after_part))
+            headline_after.extend(html.escape(rest) for rest in lines[idx + 1 :])
+            break
+        headline_before.append(html.escape(raw_line))
+
+    if pill_text is None:
+        default_pill = {
+            "github": "GitHub",
+            "globe": "Web Tools",
+            "sparkles": "Featured",
+        }.get(cover.badge_icon, "GitHub")
+        pill_text = default_pill
+
+    raw_badge = (cover.badge_text or "").strip()
+    if raw_badge and len(raw_badge) <= 14:
+        part_badge = raw_badge
+    elif raw_badge:
+        pm = re.search(r"part\s*#?(\d+)", raw_badge, flags=re.IGNORECASE)
+        part_badge = f"Part {pm.group(1)}" if pm else f"Part {part}"
+    else:
+        part_badge = f"Part {part}"
+
+    slot_classes = [
+        ("node-left", False),
+        ("node-bottom", False),
+        ("node-right", False),
+        ("node-top-left", True),
+        ("node-top-right", True),
+    ]
+    nodes: list[dict[str, Any]] = []
+    item_list = items or []
+    for slot_idx, (css_pos, blurred) in enumerate(slot_classes):
+        candidate_item = item_list[slot_idx] if slot_idx < len(item_list) else None
+        node = _resolve_studio_node_icon(candidate_item, slot_idx)
+        nodes.append({"pos_class": css_pos, "blurred": blurred, **node})
+
+    return {
+        "studio_headline_before": headline_before,
+        "studio_pill_text": pill_text,
+        "studio_headline_after": headline_after,
+        "studio_part_badge": part_badge,
+        "studio_nodes": nodes,
+    }
+
+
 class SlideRenderer:
     """Renders a DeckSpec into high-DPI PNG slides, optional PDF/GIF/exporters, caption.md, deck.yaml, and preview.html."""
 
@@ -469,6 +677,11 @@ class SlideRenderer:
         theme: ThemeConfig,
         width: int,
         height: int,
+        *,
+        part: int = 1,
+        items: list[SlideItem] | None = None,
+        total_slides: int | None = None,
+        current_slide_pos: int = 1,
     ) -> str:
         scale = min(width / 1180.0, height / 1572.0)
         cover_image_uri: str | None = None
@@ -477,7 +690,9 @@ class SlideRenderer:
             if img_path.is_file():
                 cover_image_uri = to_data_uri(img_path)
 
+        effective_total_slides = total_slides or ((len(items) + 1) if items else 2)
         lines = cover.title_lines or ["Trending Tools", "*worth saving*", "right now."]
+        studio_ctx = _build_studio_cover_context(cover, lines, part, items)
         template = self.env.get_template("cover.html.j2")
         return template.render(
             width=width,
@@ -493,6 +708,9 @@ class SlideRenderer:
             headline_size=_compute_headline_size(lines),
             subtitle_html=format_inline_bold(cover.subtitle) if cover.subtitle else "",
             cta_text=cover.cta_text or "",
+            total_slides=effective_total_slides,
+            current_slide_pos=current_slide_pos,
+            **studio_ctx,
         )
 
     def build_item_html(
@@ -503,6 +721,11 @@ class SlideRenderer:
         width: int,
         height: int,
         total_items: int = 1,
+        *,
+        all_items: list[SlideItem] | None = None,
+        hub_icon: str = "github",
+        total_slides: int | None = None,
+        current_slide_pos: int | None = None,
     ) -> str:
         from tcd_swipekit.plugins import get_layout
 
@@ -510,6 +733,26 @@ class SlideRenderer:
         font_css = build_font_css(theme)
         effective_total = max(total_items, index, 1)
         progress_percent = int(round((index / effective_total) * 100))
+        effective_total_slides = total_slides or (effective_total + 1)
+        effective_slide_pos = current_slide_pos or (index + 1)
+
+        title_len = len(item.title)
+        if title_len <= 14:
+            studio_title_size = 62
+        elif title_len <= 22:
+            studio_title_size = 52
+        elif title_len <= 30:
+            studio_title_size = 44
+        else:
+            studio_title_size = 38
+
+        studio_item_ctx = _build_studio_item_context(
+            item=item,
+            index=index,
+            total_items=effective_total,
+            all_items=all_items,
+            hub_icon=hub_icon,
+        )
 
         base_ctx: dict[str, Any] = {
             **item.extra,
@@ -520,11 +763,16 @@ class SlideRenderer:
             "font_css": font_css,
             "theme": theme,
             "item": item,
+            "slide_index": index,
             "slide_number": f"{index:02d}",
             "total_items": effective_total,
             "total_items_str": f"{effective_total:02d}",
+            "total_slides": effective_total_slides,
+            "current_slide_pos": effective_slide_pos,
             "progress_percent": progress_percent,
             "title_size": _compute_title_font_size(item.title),
+            "studio_title_size": studio_title_size,
+            **studio_item_ctx,
         }
 
         layout_key = item.layout.value if isinstance(item.layout, SlideLayout) else str(item.layout)
@@ -558,6 +806,9 @@ class SlideRenderer:
         theme: ThemeConfig,
         width: int,
         height: int,
+        *,
+        total_slides: int | None = None,
+        current_slide_pos: int | None = None,
     ) -> str:
         scale = min(width / 1180.0, height / 1572.0)
         action_svgs = {
@@ -589,6 +840,8 @@ class SlideRenderer:
             actions=actions_ctx,
             handle=outro.handle or theme.watermark or "",
             footer_note=outro.footer_note or "",
+            total_slides=total_slides or 0,
+            current_slide_pos=current_slide_pos or (total_slides or 0),
         )
 
     @staticmethod
@@ -639,9 +892,20 @@ class SlideRenderer:
 
         rendered_paths: list[Path] = []
         total_items = len(deck.items)
+        has_outro = bool(deck.outro and deck.outro.enabled)
+        total_slides = 1 + total_items + (1 if has_outro else 0)
 
         # Slide 01: Cover
-        cover_html = self.build_cover_html(deck.cover, deck.theme, width, height)
+        cover_html = self.build_cover_html(
+            deck.cover,
+            deck.theme,
+            width,
+            height,
+            part=deck.part,
+            items=deck.items,
+            total_slides=total_slides,
+            current_slide_pos=1,
+        )
         cover_out = output_dir / "01_cover.png"
         self._capture_html_to_png(browser, cover_html, cover_out, width, height)
         rendered_paths.append(cover_out)
@@ -655,6 +919,10 @@ class SlideRenderer:
                 width,
                 height,
                 total_items=total_items,
+                all_items=deck.items,
+                hub_icon=deck.cover.badge_icon,
+                total_slides=total_slides,
+                current_slide_pos=idx + 1,
             )
             filename = f"{idx + 1:02d}_{_slugify(item.title)}.png"
             slide_out = output_dir / filename
@@ -662,8 +930,15 @@ class SlideRenderer:
             rendered_paths.append(slide_out)
 
         # Optional Closing CTA Slide
-        if deck.outro and deck.outro.enabled:
-            outro_html = self.build_outro_html(deck.outro, deck.theme, width, height)
+        if has_outro and deck.outro is not None:
+            outro_html = self.build_outro_html(
+                deck.outro,
+                deck.theme,
+                width,
+                height,
+                total_slides=total_slides,
+                current_slide_pos=total_slides,
+            )
             outro_num = len(deck.items) + 2
             outro_out = output_dir / f"{outro_num:02d}_closing_cta.png"
             self._capture_html_to_png(browser, outro_html, outro_out, width, height)

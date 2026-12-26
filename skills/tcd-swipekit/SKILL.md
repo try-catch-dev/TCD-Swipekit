@@ -80,6 +80,7 @@ swipekit generate web --sites ./sites.yml --output ./output/websites_deck
   - `mode: photo` + `image_path: ./cover.png` — Editorial portrait/photo seamlessly fading into the cover canvas.
   - `mode: gradient` — Modern dual-orb mesh gradient with architectural grid lines.
   - `mode: minimal` — Clean editorial typography-first layout.
+  - `mode: studio` — Light dot-matrix canvas with floating 3D circular medallions, dark highlight pill, and tilted `Part` badge (default for `cobalt-studio`).
 - **Slide layouts:**
   - `layout: showcase` (default) — Hero screenshot / GitHub repo / website showcase (supports `frame: browser | macos | none`).
   - `layout: code` (`code_block:`) — Syntax-highlighted code window with optional line highlights and diff coloring (`diff_mode: true`).
@@ -90,7 +91,7 @@ swipekit generate web --sites ./sites.yml --output ./output/websites_deck
 - **Closing CTA (`outro`):** Pass `--outro` on the CLI or include an `outro:` block in YAML so slide `N+1` prompts viewers to **Save**, **Follow**, and **Comment**.
 - **Creator Brand Profile:** Run `swipekit init profile` (`.swipekit.yaml` or `--global`) to store default theme, watermark, language, cover photo, and outro once.
 
-See [references/deck-schema.md](references/deck-schema.md) for full `deck.yaml`, `sites.yml`, `code_block`, `versus`, `checklist`, `outro`, and profile fields, and [references/brand-themes.md](references/brand-themes.md) for all 8 built-in theme presets (`midnight-emerald`, `editorial-light`, `arctic-slate`, `nord-frost`, `cyber-indigo`, `neon-violet`, `amber-noir`, `crimson-carbon`) and custom `.yaml` theme overrides.
+See [references/deck-schema.md](references/deck-schema.md) for full `deck.yaml`, `sites.yml`, `code_block`, `versus`, `checklist`, `outro`, and profile fields, and [references/brand-themes.md](references/brand-themes.md) for all 9 built-in theme presets (`midnight-emerald`, `editorial-light`, `arctic-slate`, `nord-frost`, `cyber-indigo`, `neon-violet`, `amber-noir`, `crimson-carbon`, `cobalt-studio`) and custom `.yaml` theme overrides.
 
 ## 3. Output Artifacts
 

@@ -6,7 +6,7 @@ import os
 import re
 
 from tcd_swipekit.i18n import t
-from tcd_swipekit.models import DeckSpec, Language, OutroAction, OutroConfig
+from tcd_swipekit.models import CoverMode, DeckSpec, Language, OutroAction, OutroConfig
 
 
 def build_default_outro(
@@ -73,10 +73,14 @@ def populate_cover_defaults(deck: DeckSpec, source_kind: str = "github") -> Deck
     lang = deck.language
     count = len(deck.items)
     cover = deck.cover
+    is_studio = cover.mode == CoverMode.STUDIO
 
     if not cover.badge_text:
-        badge_key = "web_badge" if source_kind == "website" else "gh_badge"
-        cover.badge_text = t(lang, badge_key, part=deck.part)
+        if is_studio:
+            cover.badge_text = f"Part {deck.part}"
+        else:
+            badge_key = "web_badge" if source_kind == "website" else "gh_badge"
+            cover.badge_text = t(lang, badge_key, part=deck.part)
 
     if not cover.title_lines:
         is_generic = deck.topic.lower() in {
@@ -85,7 +89,23 @@ def populate_cover_defaults(deck: DeckSpec, source_kind: str = "github") -> Deck
             "trending open source tools",
             "useful websites worth bookmarking",
         }
-        if not is_generic and len(deck.topic) <= 24:
+        if is_studio:
+            if not is_generic and len(deck.topic) <= 20:
+                cover.title_lines = [
+                    t(lang, "studio_topic_title_1", count=count, topic=deck.topic),
+                    t(lang, "studio_topic_title_2"),
+                ]
+            elif source_kind == "website":
+                cover.title_lines = [
+                    t(lang, "studio_web_title_1", count=count),
+                    t(lang, "studio_web_title_2"),
+                ]
+            else:
+                cover.title_lines = [
+                    t(lang, "studio_gh_title_1", count=count),
+                    t(lang, "studio_gh_title_2"),
+                ]
+        elif not is_generic and len(deck.topic) <= 24:
             cover.title_lines = [
                 t(lang, "topic_title_1", count=count),
                 t(lang, "topic_title_2", topic=deck.topic),
@@ -104,7 +124,7 @@ def populate_cover_defaults(deck: DeckSpec, source_kind: str = "github") -> Deck
                 t(lang, "gh_title_3"),
             ]
 
-    if not cover.subtitle and deck.items:
+    if not cover.subtitle and deck.items and not is_studio:
         first = deck.items[0]
         short = clean_short_description(first.description, max_chars=72).rstrip(".")
         if short:

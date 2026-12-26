@@ -11,7 +11,7 @@ import httpx
 from bs4 import BeautifulSoup
 
 from tcd_swipekit.i18n import t
-from tcd_swipekit.image_utils import download_image, smart_crop_margins
+from tcd_swipekit.image_utils import download_icon_image, download_image, smart_crop_margins
 from tcd_swipekit.models import BadgeStyle, Language, SlideBadge, SlideItem
 from tcd_swipekit.sources.base import BaseSource
 
@@ -117,12 +117,16 @@ def parse_trending_html(html: str) -> list[dict[str, str]]:
             if m:
                 gain_text = m.group(1)
 
+        lang_el = article.select_one('span[itemprop="programmingLanguage"]')
+        lang = lang_el.get_text(strip=True) if lang_el else ""
+
         results.append(
             {
                 "repo": slug,
                 "description": desc,
                 "stars": stars,
                 "gain": gain_text,
+                "language": lang,
             }
         )
     return results
@@ -204,6 +208,24 @@ class GitHubSource(BaseSource):
 
             desc_el = soup.select_one("p.f4.my-3")
             desc = desc_el.get_text(" ", strip=True) if desc_el else ""
+            if not desc:
+                og_desc = soup.select_one('meta[property="og:description"]') or soup.select_one(
+                    'meta[name="description"]'
+                )
+                if og_desc and og_desc.get("content"):
+                    cand_desc = str(og_desc["content"]).strip()
+                    cand_desc = re.sub(
+                        r"\s*[-–—]\s*" + re.escape(slug) + r".*$",
+                        "",
+                        cand_desc,
+                    ).strip()
+                    cand_desc = re.sub(
+                        r"\.\s*Contribute to\s+" + re.escape(slug) + r".*$",
+                        ".",
+                        cand_desc,
+                    ).strip()
+                    if cand_desc and not cand_desc.lower().startswith("contribute to "):
+                        desc = cand_desc
 
             lic = "Open Source"
             lic_match = re.search(
@@ -214,7 +236,7 @@ class GitHubSource(BaseSource):
                 lic = lic_match.group(1)
 
             lang_el = soup.select_one('a[href*="search?l="] span.color-fg-default')
-            primary_lang = lang_el.get_text(strip=True) if lang_el else "Open Source"
+            primary_lang = lang_el.get_text(strip=True) if lang_el else ""
 
             return {
                 "stargazers_count": 0,
@@ -233,6 +255,10 @@ class GitHubSource(BaseSource):
         gain_num: str | None = None,
         since: str = "weekly",
         crop_margins: bool = True,
+        *,
+        fallback_desc: str | None = None,
+        fallback_stars: str | None = None,
+        fallback_lang: str | None = None,
     ) -> SlideItem | None:
         """Fetch metadata & README screenshot for a single `owner/repo` slug."""
         owner, repo = slug.split("/", 1)
@@ -248,11 +274,15 @@ class GitHubSource(BaseSource):
             return None
 
         stars = int(meta.get("stargazers_count") or 0)
+        if not meta.get("stargazers_label") and not stars and fallback_stars:
+            meta["stargazers_label"] = fallback_stars
+        if not str(meta.get("language") or "").strip() and fallback_lang:
+            meta["language"] = fallback_lang
         branch = str(meta.get("default_branch") or "HEAD")
         lic_obj = meta.get("license")
         spdx = lic_obj.get("spdx_id") if isinstance(lic_obj, dict) else None
         license_label = str(spdx) if spdx and spdx != "NOASSERTION" else "Open Source"
-        raw_desc = str(meta.get("description") or "").strip()
+        raw_desc = str(meta.get("description") or "").strip() or (fallback_desc or "").strip()
 
         # Fetch README to find official screenshot (prefer well-proportioned visuals over skinny banners)
         from PIL import Image
@@ -309,6 +339,17 @@ class GitHubSource(BaseSource):
 
         badges.append(SlideBadge(text=license_label, style=BadgeStyle.GLASS))
 
+        owner_obj = meta.get("owner")
+        avatar_url = (
+            str(owner_obj.get("avatar_url"))
+            if isinstance(owner_obj, dict) and owner_obj.get("avatar_url")
+            else f"https://github.com/{owner}.png?size=160"
+        )
+        avatar_path = download_icon_image(avatar_url, self.cache_dir)
+        extra: dict[str, object] = {}
+        if avatar_path is not None:
+            extra["avatar_path"] = str(avatar_path)
+
         return SlideItem(
             source="github",
             eyebrow=f"{owner} /",
@@ -320,6 +361,7 @@ class GitHubSource(BaseSource):
             badges=badges,
             command_or_url=f"$ git clone https://github.com/{slug}",
             footnote=str(meta.get("language") or "OPEN SOURCE").upper(),
+            extra=extra,
         )
 
     def fetch_items(
@@ -372,7 +414,14 @@ class GitHubSource(BaseSource):
         for cand in candidates:
             if len(items) >= limit:
                 break
-            item = self.fetch_repo(cand["repo"], gain_num=cand.get("gain") or None, since=since)
+            item = self.fetch_repo(
+                cand["repo"],
+                gain_num=cand.get("gain") or None,
+                since=since,
+                fallback_desc=cand.get("description") or None,
+                fallback_stars=cand.get("stars") or None,
+                fallback_lang=cand.get("language") or None,
+            )
             if item is None:
                 continue
             if item.screenshot_path or not require_screenshot:

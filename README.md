@@ -121,7 +121,7 @@ Pick your preferred theme with `--theme` (default: `midnight-emerald`), drop `.y
   </tr>
 </table>
 
-Run `swipekit themes` to list all installed presets.
+Run `swipekit themes` to list all installed presets (including `cobalt-studio` with `mode: studio` floating node medallions & dot-matrix canvas).
 
 ---
 

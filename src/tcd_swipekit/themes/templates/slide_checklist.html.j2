@@ -42,11 +42,21 @@ html, body {
   position: relative;
   width: var(--w);
   height: var(--h);
-  background: var(--bg);
+  background: {{ 'radial-gradient(circle at 50% 25%, #FFFFFF 0%, #F3F4F6 56%, #E4E7EC 100%)' if theme.surface_style == 'studio' and theme.is_light else 'var(--bg)' }};
   overflow: hidden;
   display: flex;
   flex-direction: column;
   padding: calc(72px * var(--scale)) calc(82px * var(--scale)) calc(68px * var(--scale)) calc(82px * var(--scale));
+}
+
+.studio-dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient({{ 'rgba(17, 24, 39, 0.11)' if theme.is_light else 'rgba(255, 255, 255, 0.09)' }} calc(1.8px * var(--scale)), transparent calc(1.8px * var(--scale)));
+  background-size: calc(36px * var(--scale)) calc(36px * var(--scale));
+  mask-image: radial-gradient(ellipse 84% 72% at 50% 42%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.35) 62%, transparent 95%);
+  -webkit-mask-image: radial-gradient(ellipse 84% 72% at 50% 42%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.35) 62%, transparent 95%);
+  z-index: 0;
 }
 
 .progress-track {
@@ -174,10 +184,10 @@ html, body {
   align-items: flex-start;
   gap: calc(22px * var(--scale));
   padding: calc(22px * var(--scale)) calc(26px * var(--scale));
-  border-radius: calc(var(--radius) * 0.85);
-  background: {{ '#FFFFFF' if theme.is_light else 'rgba(255, 255, 255, 0.045)' }};
-  border: 1.5px solid {{ 'rgba(17, 18, 20, 0.11)' if theme.is_light else 'rgba(255, 255, 255, 0.12)' }};
-  box-shadow: {{ '0 10px 26px rgba(17, 18, 20, 0.06)' if theme.is_light else '0 14px 34px rgba(0, 0, 0, 0.30)' }};
+  border-radius: {{ 'calc(24px * var(--scale))' if theme.surface_style == 'studio' else 'calc(var(--radius) * 0.85)' }};
+  background: {{ 'linear-gradient(145deg, #FFFFFF 0%, #EEF2F7 100%)' if theme.surface_style == 'studio' and theme.is_light else ('#FFFFFF' if theme.is_light else 'rgba(255, 255, 255, 0.045)') }};
+  border: {{ '1.5px solid rgba(255, 255, 255, 0.96)' if theme.surface_style == 'studio' and theme.is_light else ('1.5px solid rgba(17, 18, 20, 0.11)' if theme.is_light else '1.5px solid rgba(255, 255, 255, 0.12)') }};
+  box-shadow: {{ 'calc(-6px * var(--scale)) calc(-6px * var(--scale)) calc(16px * var(--scale)) rgba(255,255,255,0.92), calc(8px * var(--scale)) calc(12px * var(--scale)) calc(26px * var(--scale)) rgba(15,23,42,0.09)' if theme.surface_style == 'studio' and theme.is_light else ('0 10px 26px rgba(17, 18, 20, 0.06)' if theme.is_light else '0 14px 34px rgba(0, 0, 0, 0.30)') }};
 }
 
 .check-card.is-accent {
@@ -353,6 +363,9 @@ html, body {
   <div class="canvas">
     {% if theme.show_progress and total_items > 1 %}
       <div class="progress-track"><div class="progress-fill"></div></div>
+    {% endif %}
+    {% if theme.bg_pattern == 'dots' %}
+      <div class="studio-dots"></div>
     {% endif %}
     <div class="ambient-glow"></div>
 

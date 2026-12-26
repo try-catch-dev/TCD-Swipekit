@@ -163,7 +163,7 @@ def generate_github(
     accent: Annotated[str | None, typer.Option("--accent", help="Override theme accent hex color (e.g. #38BDF8).")] = None,
     watermark: Annotated[str | None, typer.Option("--watermark", "-w", help="Creator watermark handle (e.g. @yourhandle).")] = None,
     watermark_pos: Annotated[WatermarkPosition | None, typer.Option("--watermark-pos", help="Watermark position.")] = None,
-    cover_mode: Annotated[CoverMode | None, typer.Option("--cover-mode", help="Cover mode: photo, gradient, minimal.")] = None,
+    cover_mode: Annotated[CoverMode | None, typer.Option("--cover-mode", help="Cover mode: photo, gradient, minimal, studio.")] = None,
     cover_image: Annotated[Path | None, typer.Option("--cover-image", help="Custom cover background photo path.")] = None,
     cover_badge: Annotated[str | None, typer.Option("--cover-badge", help="Custom cover badge pill text.")] = None,
     cover_cta: Annotated[str | None, typer.Option("--cover-cta", help="Custom cover CTA button text.")] = None,

@@ -37,7 +37,7 @@ html, body {
   position: relative;
   width: var(--w);
   height: var(--h);
-  background: var(--bg);
+  background: {{ 'radial-gradient(circle at 50% 34%, #FFFFFF 0%, #F2F4F7 54%, #E3E6EC 100%)' if theme.surface_style == 'studio' and theme.is_light else 'var(--bg)' }};
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -48,21 +48,33 @@ html, body {
 .mesh-bg {
   position: absolute;
   inset: 0;
+  {% if theme.surface_style == 'studio' and theme.is_light %}
+  background: radial-gradient(circle at 86% 16%, {{ theme.accent_color }}16 0%, transparent 46%);
+  {% else %}
   background:
     radial-gradient(circle at 86% 16%, {{ theme.accent_color }}38 0%, transparent 46%),
     radial-gradient(circle at 14% 82%, #38BDF82C 0%, transparent 48%),
     var(--bg);
+  {% endif %}
   z-index: 0;
 }
 
 .grid-pattern {
   position: absolute;
   inset: 0;
+  {% if theme.bg_pattern == 'dots' %}
+  background-image: radial-gradient({{ 'rgba(17, 24, 39, 0.13)' if theme.is_light else 'rgba(255, 255, 255, 0.10)' }} calc(2px * var(--scale)), transparent calc(2px * var(--scale)));
+  background-size: calc(36px * var(--scale)) calc(36px * var(--scale));
+  opacity: 0.9;
+  {% elif theme.bg_pattern == 'none' %}
+  display: none;
+  {% else %}
   background-image:
     linear-gradient(to right, {{ theme.divider_color }} 1px, transparent 1px),
     linear-gradient(to bottom, {{ theme.divider_color }} 1px, transparent 1px);
   background-size: 68px 68px;
   opacity: 0.45;
+  {% endif %}
   mask-image: radial-gradient(circle at 50% 42%, rgba(0, 0, 0, 0.85) 0%, transparent 78%);
   -webkit-mask-image: radial-gradient(circle at 50% 42%, rgba(0, 0, 0, 0.85) 0%, transparent 78%);
   z-index: 1;
@@ -137,28 +149,31 @@ html, body {
   align-items: center;
   gap: calc(28px * var(--scale));
   padding: calc(30px * var(--scale)) calc(34px * var(--scale));
-  border-radius: var(--radius);
-  background: {{ '#FFFFFF' if theme.is_light else 'var(--surface)' }};
-  border: 2px solid var(--border);
-  box-shadow: {{ '0 12px 32px rgba(17, 18, 20, 0.08)' if theme.is_light else '0 18px 40px rgba(0, 0, 0, 0.32)' }};
+  border-radius: {{ 'calc(28px * var(--scale))' if theme.surface_style == 'studio' else 'var(--radius)' }};
+  background: {{ 'linear-gradient(145deg, #FFFFFF 0%, #EEF2F7 100%)' if theme.surface_style == 'studio' and theme.is_light else ('#FFFFFF' if theme.is_light else 'var(--surface)') }};
+  border: {{ '1.5px solid rgba(255, 255, 255, 0.96)' if theme.surface_style == 'studio' and theme.is_light else '2px solid var(--border)' }};
+  box-shadow: {{ 'calc(-8px * var(--scale)) calc(-8px * var(--scale)) calc(20px * var(--scale)) rgba(255,255,255,0.92), calc(10px * var(--scale)) calc(14px * var(--scale)) calc(30px * var(--scale)) rgba(15,23,42,0.09), inset 0 1px 1px rgba(255,255,255,1)' if theme.surface_style == 'studio' and theme.is_light else ('0 12px 32px rgba(17, 18, 20, 0.08)' if theme.is_light else '0 18px 40px rgba(0, 0, 0, 0.32)') }};
 }
 
 .action-card.is-accent {
-  background: var(--accent);
-  border-color: var(--accent);
-  box-shadow: 0 18px 44px {{ theme.accent_color }}{{ '30' if theme.is_light else '36' }};
+  background: {{ 'linear-gradient(135deg, #3B82F6 0%, var(--accent) 100%)' if theme.surface_style == 'studio' else 'var(--accent)' }};
+  border-color: {{ 'rgba(255, 255, 255, 0.28)' if theme.surface_style == 'studio' else 'var(--accent)' }};
+  box-shadow: {{ '0 18px 44px ' ~ theme.accent_color ~ '48, inset 0 1px 1px rgba(255,255,255,0.38)' if theme.surface_style == 'studio' else ('0 18px 44px ' ~ theme.accent_color ~ ('30' if theme.is_light else '36')) }};
 }
 
 .action-icon {
   width: calc(74px * var(--scale));
   height: calc(74px * var(--scale));
-  border-radius: calc(18px * var(--scale));
+  border-radius: calc(20px * var(--scale));
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: {{ 'rgba(17, 18, 20, 0.04)' if theme.is_light else 'rgba(255, 255, 255, 0.06)' }};
-  border: 1.5px solid var(--border);
+  background: {{ '#EBF0F6' if theme.surface_style == 'studio' and theme.is_light else ('rgba(17, 18, 20, 0.04)' if theme.is_light else 'rgba(255, 255, 255, 0.06)') }};
+  border: {{ '1px solid rgba(255, 255, 255, 0.85)' if theme.surface_style == 'studio' and theme.is_light else '1.5px solid var(--border)' }};
+  {% if theme.surface_style == 'studio' and theme.is_light %}
+  box-shadow: inset calc(2px * var(--scale)) calc(2px * var(--scale)) calc(6px * var(--scale)) rgba(15, 23, 42, 0.08), inset calc(-2px * var(--scale)) calc(-2px * var(--scale)) calc(6px * var(--scale)) rgba(255, 255, 255, 0.90);
+  {% endif %}
   color: var(--accent);
 }
 
@@ -235,6 +250,47 @@ html, body {
   text-transform: uppercase;
   color: var(--subtle);
 }
+
+.studio-seg-bar {
+  position: absolute;
+  top: calc(44px * var(--scale));
+  left: calc(56px * var(--scale));
+  right: calc(56px * var(--scale));
+  display: flex;
+  gap: calc(12px * var(--scale));
+  z-index: 20;
+}
+
+.studio-seg {
+  flex: 1;
+  height: calc(8px * var(--scale));
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.12);
+}
+
+.studio-seg.is-active {
+  background: #111214;
+}
+
+.studio-page-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(14px * var(--scale));
+  margin-top: calc(28px * var(--scale));
+}
+
+.studio-pdot {
+  width: calc(16px * var(--scale));
+  height: calc(16px * var(--scale));
+  border-radius: 999px;
+  background: #CBD5E1;
+}
+
+.studio-pdot.is-active {
+  width: calc(58px * var(--scale));
+  background: #111214;
+}
 </style>
 </head>
 <body>
@@ -242,7 +298,15 @@ html, body {
     <div class="mesh-bg"></div>
     <div class="grid-pattern"></div>
 
-    <div class="inner">
+    {% if theme.surface_style == 'studio' and total_slides > 1 %}
+    <div class="studio-seg-bar">
+      {% for s in range(1, total_slides + 1) %}
+        <span class="studio-seg {{ 'is-active' if s <= current_slide_pos else '' }}"></span>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="inner" {% if theme.surface_style == 'studio' %}style="padding-top: calc(20px * var(--scale));"{% endif %}>
       <div class="top-group">
         {% if badge_text %}
           <div class="badge">{{ badge_text }}</div>
@@ -286,6 +350,14 @@ html, body {
         {% if footer_note %}
           <div class="footer-note">{{ footer_note }}</div>
         {% endif %}
+      </div>
+      {% endif %}
+
+      {% if theme.surface_style == 'studio' and total_slides > 1 %}
+      <div class="studio-page-dots">
+        {% for s in range(1, total_slides + 1) %}
+          <span class="studio-pdot {{ 'is-active' if s == current_slide_pos else '' }}"></span>
+        {% endfor %}
       </div>
       {% endif %}
     </div>

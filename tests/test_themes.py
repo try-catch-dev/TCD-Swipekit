@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from tcd_swipekit.models import WatermarkPosition
+from tcd_swipekit.models import CoverMode, WatermarkPosition
 from tcd_swipekit.renderer import format_inline_accent, format_inline_bold
 from tcd_swipekit.themes.loader import list_presets, load_theme
 
@@ -20,12 +20,19 @@ def test_builtin_presets_load():
         "arctic-slate",
         "crimson-carbon",
         "nord-frost",
+        "cobalt-studio",
     }
     assert expected.issubset(set(presets))
     for name in presets:
         cfg = load_theme(name)
         assert cfg.preset == name
         assert cfg.accent_color.startswith("#")
+
+    studio = load_theme("cobalt-studio")
+    assert studio.is_light is True
+    assert studio.default_cover_mode == CoverMode.STUDIO
+    assert studio.bg_pattern == "dots"
+    assert studio.surface_style == "studio"
 
 
 def test_theme_overrides_and_watermark():

@@ -14,6 +14,7 @@ List all available presets at any time via `swipekit themes`.
 | `neon-violet` | Dark | `#0D0915` | `#C084FC` | Inter + JetBrains Mono | AI, creative & design tools |
 | `amber-noir` | Dark | `#0C0A09` | `#F59E0B` | Space Grotesk + JetBrains Mono | Luxury editorial dev & AI posts |
 | `crimson-carbon` | Dark | `#09090B` | `#FB7185` | Space Grotesk + JetBrains Mono | High-contrast code audits & versus decks |
+| `cobalt-studio` | Light | `#F3F4F6` | `#2563EB` | Plus Jakarta Sans + JetBrains Mono | Floating node medallions, dot-matrix & dark pill cover |
 
 ## Creating a Custom Theme YAML
 

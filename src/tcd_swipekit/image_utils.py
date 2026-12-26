@@ -142,3 +142,33 @@ def download_image(url: str, cache_dir: Path, timeout: float = 20.0) -> Path | N
     except Exception:
         target.unlink(missing_ok=True)
         return None
+
+
+def download_icon_image(url: str, cache_dir: Path, timeout: float = 10.0) -> Path | None:
+    """Download a small square avatar or icon image (>= 48x48) into cache_dir."""
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    digest = hashlib.sha256(url.encode("utf-8")).hexdigest()[:16]
+    ext = Path(url.split("?")[0]).suffix.lower()
+    if ext not in {".png", ".jpg", ".jpeg", ".webp"}:
+        ext = ".png"
+    target = cache_dir / f"icon_{digest}{ext}"
+    if target.exists() and target.stat().st_size > 256:
+        return target
+
+    try:
+        with httpx.Client(follow_redirects=True, timeout=timeout) as client:
+            resp = client.get(url, headers={"User-Agent": "TCD-Swipekit/0.1"})
+            resp.raise_for_status()
+            content = resp.content
+        if len(content) < 256:
+            return None
+        target.write_bytes(content)
+        with Image.open(target) as img:
+            w, h = img.size
+            if w < 48 or h < 48:
+                target.unlink(missing_ok=True)
+                return None
+        return target
+    except Exception:
+        target.unlink(missing_ok=True)
+        return None

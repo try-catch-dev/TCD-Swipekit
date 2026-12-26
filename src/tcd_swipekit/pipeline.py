@@ -176,11 +176,6 @@ def generate_github_deck(
         if cover_image
         else (profile.cover_image if profile else None)
     )
-    resolved_cover_mode = (
-        cover_mode
-        or (CoverMode.PHOTO if effective_cover_image else None)
-        or (profile.cover_mode if profile and profile.cover_mode else CoverMode.GRADIENT)
-    )
     effective_pdf = (
         export_pdf
         if export_pdf is not None
@@ -205,6 +200,13 @@ def generate_github_deck(
     theme = load_theme(
         effective_theme_name,
         overrides=_build_theme_overrides(effective_accent, effective_watermark, effective_wm_pos),
+    )
+    resolved_cover_mode = (
+        cover_mode
+        or (CoverMode.PHOTO if effective_cover_image else None)
+        or (profile.cover_mode if profile and profile.cover_mode else None)
+        or theme.default_cover_mode
+        or CoverMode.GRADIENT
     )
     cover = CoverConfig(
         mode=resolved_cover_mode,
@@ -329,6 +331,7 @@ def generate_website_deck(
         ),
     )
 
+    raw_cover = raw_sites.get("cover") if isinstance(raw_sites.get("cover"), dict) else {}
     cover = parsed.cover.model_copy(deep=True)
     if cover_image:
         cover.image_path = str(cover_image.resolve())
@@ -345,6 +348,8 @@ def generate_website_deck(
         cover.mode = cover_mode or profile.cover_mode or CoverMode.PHOTO
     elif cover_mode:
         cover.mode = cover_mode
+    elif "mode" not in raw_cover and theme.default_cover_mode:
+        cover.mode = theme.default_cover_mode
 
     outro = _resolve_outro(
         include_outro=include_outro,
@@ -463,6 +468,8 @@ def generate_markdown_deck(
         deck.cover.mode = cover_mode or profile.cover_mode or CoverMode.PHOTO
     elif cover_mode:
         deck.cover.mode = cover_mode
+    elif deck.theme.default_cover_mode:
+        deck.cover.mode = deck.theme.default_cover_mode
 
     if cover_badge:
         deck.cover.badge_text = cover_badge
@@ -569,7 +576,9 @@ def generate_custom_source_deck(
     resolved_cover_mode = (
         cover_mode
         or (CoverMode.PHOTO if effective_cover_image else None)
-        or (profile.cover_mode if profile and profile.cover_mode else CoverMode.GRADIENT)
+        or (profile.cover_mode if profile and profile.cover_mode else None)
+        or theme.default_cover_mode
+        or CoverMode.GRADIENT
     )
     cover = CoverConfig(
         mode=resolved_cover_mode,
@@ -684,6 +693,7 @@ def render_deck_file(
         ),
     )
 
+    raw_cover = raw_deck.get("cover") if isinstance(raw_deck.get("cover"), dict) else {}
     if cover_image:
         deck.cover.image_path = str(cover_image.resolve())
         deck.cover.mode = cover_mode or CoverMode.PHOTO
@@ -692,6 +702,8 @@ def render_deck_file(
     elif not deck.cover.image_path and "cover" not in raw_deck and profile and profile.cover_image:
         deck.cover.image_path = profile.cover_image
         deck.cover.mode = profile.cover_mode or CoverMode.PHOTO
+    elif "mode" not in raw_cover and deck.theme.default_cover_mode:
+        deck.cover.mode = deck.theme.default_cover_mode
 
     if aspect_ratio:
         deck.aspect_ratio = aspect_ratio
