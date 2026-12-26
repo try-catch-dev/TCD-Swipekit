@@ -12,7 +12,7 @@ Built for **TikTok Photo Mode**, **Instagram Carousels**, **LinkedIn Document PD
 [![Plugin Architecture](https://img.shields.io/badge/plugins-extensible-06B6D4.svg?style=flat)](#extending-tcd-swipekit-plugin-architecture)
 [![Agent Skills](https://img.shields.io/badge/Agent_Skill-Compatible-8B5CF6.svg?style=flat)](#install-as-an-ai-agent-skill)
 
-[Showcase](#showcase) · [Features](#features) · [Quick Start](#quick-start) · [Slide Layouts](#slide-layouts) · [Extensibility & Plugins](#extending-tcd-swipekit-plugin-architecture) · [Themes](#4-built-in-themes-8-modern-dark--light-presets) · [CLI Reference](#cli-reference)
+[Showcase](#showcase) · [Features](#features) · [Quick Start](#quick-start) · [Slide Layouts](#slide-layouts) · [Extensibility & Plugins](#extending-tcd-swipekit-plugin-architecture) · [Themes](#5-built-in-themes-9-modern-dark--light-presets) · [CLI Reference](#cli-reference)
 
 <br />
 
@@ -53,7 +53,36 @@ Generated directly from [`examples/code_and_versus_deck.yaml`](examples/code_and
   </tr>
 </table>
 
-### 2. Multi-Ratio Auto-Adaptation (`3:4` Portrait → `1:1` LinkedIn PDF)
+### 2. Hub-and-Spoke Soft UI Carousel (`cobalt-studio` · `mode: studio`)
+
+Generated with `swipekit generate github --limit 5 --theme cobalt-studio --outro`. Each active slide shifts its tool medallion into focus with a **glowing cobalt beam** from the central hub, softly blurred sibling icons, story-style segmented progress bars, star counts, and bottom pagination dots:
+
+<table>
+  <tr>
+    <td align="center" width="20%">
+      <img src="docs/assets/studio_cover.png" alt="Cobalt Studio Cover" /><br />
+      <sub><b>01 · Studio Cover</b><br />6-node constellation &amp; Part badge</sub>
+    </td>
+    <td align="center" width="20%">
+      <img src="docs/assets/studio_slide_1.png" alt="Cobalt Studio Tool 1" /><br />
+      <sub><b>02 · Tool #1 Active</b><br />Active cobalt beam &amp; repo pill</sub>
+    </td>
+    <td align="center" width="20%">
+      <img src="docs/assets/studio_slide_2.png" alt="Cobalt Studio Tool 2" /><br />
+      <sub><b>03 · Tool #2 Active</b><br />Spotlight switches per slide</sub>
+    </td>
+    <td align="center" width="20%">
+      <img src="docs/assets/studio_slide_3.png" alt="Cobalt Studio Tool 3" /><br />
+      <sub><b>04 · Tool #3 Active</b><br />Blurred sibling depth-of-field</sub>
+    </td>
+    <td align="center" width="20%">
+      <img src="docs/assets/studio_outro.png" alt="Cobalt Studio Outro" /><br />
+      <sub><b>05 · Soft UI Outro</b><br />Save / Follow / Comment CTA</sub>
+    </td>
+  </tr>
+</table>
+
+### 3. Multi-Ratio Auto-Adaptation (`3:4` Portrait → `1:1` LinkedIn PDF)
 
 Export multiple aspect ratios (`--ratios 3:4,4:5,1:1`), a combined `carousel.pdf` (`--pdf`), and an animated `carousel.gif` (`--gif`) in a single run without re-fetching sources. Notice how `layout: versus` automatically switches from **vertical stacked** (`3:4` / `4:5`) to **2-column side-by-side** (`1:1`):
 
@@ -70,7 +99,7 @@ Export multiple aspect ratios (`--ratios 3:4,4:5,1:1`), a combined `carousel.pdf
   </tr>
 </table>
 
-### 3. Interactive `preview.html`, Safe-Zone HUD & Live Watch Server (`swipekit watch`)
+### 4. Interactive `preview.html`, Safe-Zone HUD & Live Watch Server (`swipekit watch`)
 
 Every export includes an interactive `preview.html` with keyboard navigation (`←` / `→`), toggleable **Platform Safe-Zone Overlays** (`S` key) for **TikTok**, **IG Reels**, **IG Carousel**, and **LinkedIn**, plus live hot-reload when running `swipekit watch`:
 
@@ -78,7 +107,7 @@ Every export includes an interactive `preview.html` with keyboard navigation (`�
   <img src="docs/assets/preview_safezone.png" alt="TCD-Swipekit Interactive Preview with TikTok Safe-Zone Overlay" width="82%" />
 </p>
 
-### 4. Built-in Themes (8 Modern Dark & Light Presets)
+### 5. Built-in Themes (9 Modern Dark & Light Presets)
 
 Pick your preferred theme with `--theme` (default: `midnight-emerald`), drop `.yaml` themes into `./themes/` or `~/.config/swipekit/themes/`, or pass `--theme ./my_brand.yaml` with dynamic Google Fonts or offline `font_files`:
 
@@ -119,9 +148,18 @@ Pick your preferred theme with `--theme` (default: `midnight-emerald`), drop `.y
       <sub><code>crimson-carbon</code> · Signal Rose</sub>
     </td>
   </tr>
+  <tr>
+    <td align="center" width="25%">
+      <img src="docs/assets/theme_cobalt-studio.png" alt="cobalt-studio theme" /><br />
+      <sub><code>cobalt-studio</code> · Soft UI Hub &amp; Spoke</sub>
+    </td>
+    <td colspan="3" align="center" valign="middle">
+      <sub><b>NEW · <code>--theme cobalt-studio</code></b><br />Dot-matrix studio canvas, connected hub-and-spoke active line, depth-of-field sibling icons, tilted cobalt tool pills, and segmented story progress bars.</sub>
+    </td>
+  </tr>
 </table>
 
-Run `swipekit themes` to list all installed presets (including `cobalt-studio` with `mode: studio` floating node medallions & dot-matrix canvas).
+Run `swipekit themes` to list all installed presets.
 
 ---
 
@@ -216,14 +254,14 @@ swipekit watch examples/code_and_versus_deck.yaml --theme editorial-light --port
 ### 4. Generate from GitHub Trending or Websites (`sites.yml`)
 
 ```bash
-# GitHub Trending / Topic search
+# GitHub Trending / Topic search (Soft UI hub-and-spoke active-line style)
 swipekit generate github \
-  --topic "ai" \
   --limit 5 \
-  --theme midnight-emerald \
+  --since weekly \
+  --theme cobalt-studio \
   --watermark "@yourhandle" \
   --outro --pdf \
-  --output ./out/github_ai
+  --output ./out/github_studio
 
 # Auto-screenshotted websites in Browser Mockup Frames
 swipekit init sites
@@ -439,7 +477,7 @@ TCD-Swipekit/
 │   ├── sources/                  # github.py, website.py, markdown.py, manual.py, base.py
 │   └── themes/
 │       ├── loader.py             # Preset, user directory & custom YAML theme loader (with local font_files)
-│       ├── presets/              # 8 built-in dark & light presets (+ custom .yaml)
+│       ├── presets/              # 9 built-in dark & light presets (+ custom .yaml)
 │       └── templates/            # cover, slide, slide_code, slide_versus, slide_checklist, outro, preview
 └── tests/
 ```
